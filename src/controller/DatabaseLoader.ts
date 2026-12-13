@@ -1,3 +1,4 @@
+import type { BotChannel } from '../streamloader/BotStream';
 import * as dotenv from 'dotenv';
 import * as Mysql from 'mysql';
 import { Logger } from '../model/common/logger/Logger';
@@ -60,6 +61,23 @@ export class DatabaseLoader implements IUserAsyncLoader {
           return;
         }
         resolve(result);
+      });
+    });
+  }
+
+  getBotChannels(ids: string[]): Promise<BotChannel[]> {
+    if (!ids.length) return Promise.resolve([]);
+    const query = `SELECT b.id,b.name,b.icon,u.nickname AS ownerName
+      FROM user_bot b JOIN user u ON u.idx=b.owner_idx
+      WHERE b.id IN (?) AND b.deleted_at IS NULL AND u.confirm=1`;
+    return new Promise((resolve) => {
+      this.#db.query(query, [ids], (err, rows: BotChannel[]) => {
+        if (err) {
+          this.#logger.error('Bot channel lookup failed: ' + err.code);
+          resolve([]);
+          return;
+        }
+        resolve(rows);
       });
     });
   }

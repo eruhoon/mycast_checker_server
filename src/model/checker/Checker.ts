@@ -1,3 +1,4 @@
+import { botStreams } from '../../streamloader/BotStream';
 import { VegaChatApi } from '../../api/vegachat/VegaChatApi';
 import { IStreamAsyncLoader } from '../../controller/IStreamAsyncLoader';
 import { IUserAsyncLoader } from '../../controller/IUserAsyncLoader';
@@ -64,6 +65,15 @@ export class Checker {
 
   async update() {
     this.#updateStream();
+
+    // Bot broadcasts do not require chat presence and never earn user rewards.
+    const lookup = this.#userLoader.getBotChannels?.bind(this.#userLoader);
+    if (lookup) {
+      const streams = await botStreams(this.#newLocalCacheManager.getCaches(), lookup);
+      streams.forEach(stream => this.#addStream(CheckerType.LOCAL, {
+        ...stream, platform: StreamPlatform.LOCAL,
+      }));
+    }
 
     const users = await this.#userLoader.getUsers();
     const connectedUsers = await this.#chatApi.getCurrentUsers();
