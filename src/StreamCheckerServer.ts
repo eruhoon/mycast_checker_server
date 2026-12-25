@@ -13,6 +13,7 @@ import { SocketManager, SocketTag } from './SocketManager';
 
 const Log = new Logger('StreamCheckerServer');
 
+import { announce } from './PushHook';
 export class StreamCheckerServer {
   readonly onTime: number;
   readonly userLoader: IUserAsyncLoader;
@@ -47,6 +48,7 @@ export class StreamCheckerServer {
         return;
       }
       socketManager.notificationNewStream(s.getStream());
+      announce(s.getStream());
     });
     serverManager.get('/stream/', (req, res) => {
       const streams = this.checker.getStreams();

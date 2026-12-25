@@ -24,6 +24,7 @@ import {
   OnStreamAddCallback,
 } from './CheckerEntryContainer';
 
+import { owners } from '../../PushHook';
 export class Checker {
   #userLoader: IUserAsyncLoader;
   #streamLoader: IStreamAsyncLoader;
@@ -148,6 +149,7 @@ export class Checker {
             const provider = new StreamRewardProvider();
             provider.requestStreamReward(user.getHash(), info.viewer);
           }
+          if (info.platform === StreamPlatform.LOCAL) owners.set(info,user.getHash());
           this.#addStream(CheckerType.LOCAL, info);
         });
       });
