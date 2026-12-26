@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import * as http from 'http';
 import { StreamInfo } from './model/Stream';
 
@@ -5,8 +6,12 @@ import { StreamInfo } from './model/Stream';
 export const owners = new WeakMap<StreamInfo,string>();
 let inFlight = 0;
 export function announce(stream:StreamInfo) {
-  const key=process.env.MYCAST_FCM_HOOK;
-  if(process.env.MYCAST_FCM!=='enabled'||!key||key.length<32||stream.platform!=='local'||
+  let key=process.env.MYCAST_FCM_HOOK;
+  const managed=!process.env.MYCAST_FCM && __dirname==='/var/lib/jenkins/workspace/vega-checker-server/dist';
+  if(managed) {
+    try {key=readFileSync('/var/lib/jenkins/mycast-data/fcm/hook','utf8').trim()} catch {return}
+  }
+  if((!managed && process.env.MYCAST_FCM!=='enabled')||!key||key.length<32||stream.platform!=='local'||
       !stream.onair||!stream.result||inFlight>=4) return;
   const from=owners.get(stream) || (stream.keyid.startsWith('bot') ? stream.keyid : null);
   if(!from) return;

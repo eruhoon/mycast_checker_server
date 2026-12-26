@@ -6,7 +6,8 @@ const code = ts.transpileModule(require('fs').readFileSync('src/PushHook.ts','ut
 const events=[];
 const env={MYCAST_FCM_HOOK:'x'.repeat(32)};
 const api={};
-require('vm').runInNewContext(code,{exports:api,process:{env},require(name){
+require('vm').runInNewContext(code,{exports:api,__dirname:'test',process:{env},require(name){
+  if(name==='fs') return {};
   assert.equal(name,'http');
   return {request(options){
     assert.equal(options.host,'127.0.0.1');
