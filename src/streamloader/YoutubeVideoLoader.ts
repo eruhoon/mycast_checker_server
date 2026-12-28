@@ -67,7 +67,7 @@ export class YoutubeVideoLoader implements StreamLoader {
       const viewCount =
         primary?.viewCount?.videoViewCountRenderer?.viewCount ?? 0;
       const viewerText = viewCount?.runs[1]?.text;
-      const viewer = Number.parseInt(viewerText?.replace(',', ''));
+      const viewer = Number.parseInt(viewerText?.replace(/,/g, ''), 10);
       return { title, description, icon, viewer };
     }
     return null;
